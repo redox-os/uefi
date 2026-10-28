@@ -19,7 +19,7 @@ pub trait Protocol<T: 'static> {
     {
         let guid = Self::guid();
         let mut interface = 0;
-        let status = (system_table().BootServices.LocateProtocol)(&guid, 0, &mut interface);
+        let status = (system_table().boot_services.locate_protocol)(&guid, 0, &mut interface);
 
         match status {
             Status::SUCCESS => Ok(Self::new(unsafe { &mut *(interface as *mut T) })),
@@ -33,7 +33,7 @@ pub trait Protocol<T: 'static> {
     {
         let guid = Self::guid();
         let mut interface = 0;
-        let status = (system_table().BootServices.HandleProtocol)(handle, &guid, &mut interface);
+        let status = (system_table().boot_services.handle_protocol)(handle, &guid, &mut interface);
 
         match status {
             Status::SUCCESS => Ok(Self::new(unsafe { &mut *(interface as *mut T) })),
@@ -45,7 +45,7 @@ pub trait Protocol<T: 'static> {
         let guid = Self::guid();
         let mut handles = Vec::with_capacity(256);
         let mut len = handles.capacity() * mem::size_of::<Handle>();
-        let status = (system_table().BootServices.LocateHandle)(
+        let status = (system_table().boot_services.locate_handle)(
             LocateSearchType::ByProtocol,
             &guid,
             core::ptr::null(),

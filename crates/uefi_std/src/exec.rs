@@ -12,7 +12,7 @@ pub fn exec_data(data: &[u8], name: &str, args: &[&str]) -> Result<usize> {
     let st = crate::system_table();
 
     let mut image_handle = Handle(0);
-    let status = (st.BootServices.LoadImage)(
+    let status = (st.boot_services.load_image)(
         false,
         handle,
         0,
@@ -36,13 +36,13 @@ pub fn exec_data(data: &[u8], name: &str, args: &[&str]) -> Result<usize> {
     let wcmdline = wstr(&cmdline);
 
     if let Ok(loaded_image) = LoadedImage::handle_protocol(image_handle) {
-        loaded_image.0.LoadOptionsSize = (wcmdline.len() as u32) * 2;
-        loaded_image.0.LoadOptions = wcmdline.as_ptr();
+        loaded_image.0.load_options_size = (wcmdline.len() as u32) * 2;
+        loaded_image.0.load_options = wcmdline.as_ptr();
     }
 
     let mut exit_size = 0;
     let mut exit_ptr = ::core::ptr::null_mut();
-    let status = (st.BootServices.StartImage)(image_handle, &mut exit_size, &mut exit_ptr);
+    let status = (st.boot_services.start_image)(image_handle, &mut exit_size, &mut exit_ptr);
 
     match status {
         Status::SUCCESS => Ok(status.0),

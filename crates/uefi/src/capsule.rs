@@ -9,14 +9,14 @@ pub const CAPSULE_FLAGS_INITIATE_RESET: u32 = 0x00040000;
 
 #[repr(C)]
 pub struct CapsuleHeader {
-    CapsuleGuid: Guid,
-    HeaderSize: u32,
-    Flags: u32,
-    CapsuleImageSize: u32,
+    capsule_guid: Guid,
+    header_size: u32,
+    flags: u32,
+    capsule_image_size: u32,
 }
 
 #[repr(C)]
 pub struct CapsuleBlockDescriptor {
-    pub Length: u64,
-    pub DataBlock: PhysicalAddress,
+    pub length: u64,
+    pub data_block: PhysicalAddress,
 }

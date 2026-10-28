@@ -11,23 +11,23 @@ use crate::text::{TextInput, TextOutput};
 
 #[repr(C)]
 pub struct SystemTable {
-    pub Hdr: TableHeader,
-    pub FirmwareVendor: *const u16,
-    pub FirmwareRevision: u32,
-    pub ConsoleInHandle: Handle,
-    pub ConsoleIn: &'static mut TextInput,
-    pub ConsoleOutHandle: Handle,
-    pub ConsoleOut: &'static mut TextOutput,
-    pub ConsoleErrorHandle: Handle,
-    pub ConsoleError: &'static mut TextOutput,
-    pub RuntimeServices: &'static mut RuntimeServices,
-    pub BootServices: &'static mut BootServices,
-    Entries: usize,
-    ConfigurationTables: *const ConfigurationTable,
+    pub hdr: TableHeader,
+    pub firmware_vendor: *const u16,
+    pub firmware_revision: u32,
+    pub console_in_handle: Handle,
+    pub console_in: &'static mut TextInput,
+    pub console_out_handle: Handle,
+    pub console_out: &'static mut TextOutput,
+    pub console_error_handle: Handle,
+    pub console_error: &'static mut TextOutput,
+    pub runtime_services: &'static mut RuntimeServices,
+    pub boot_services: &'static mut BootServices,
+    entries: usize,
+    configuration_tables: *const ConfigurationTable,
 }
 
 impl SystemTable {
     pub fn config_tables(&self) -> &'static [ConfigurationTable] {
-        unsafe { slice::from_raw_parts(self.ConfigurationTables, self.Entries) }
+        unsafe { slice::from_raw_parts(self.configuration_tables, self.entries) }
     }
 }

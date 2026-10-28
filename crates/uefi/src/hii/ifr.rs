@@ -26,26 +26,26 @@ pub enum IfrTypeKind {
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[repr(C)]
 pub struct HiiTime {
-    pub Hour: u8,
-    pub Minute: u8,
-    pub Second: u8,
+    pub hour: u8,
+    pub minute: u8,
+    pub second: u8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[repr(C)]
 pub struct HiiDate {
-    pub Year: u16,
-    pub Month: u8,
-    pub Day: u8,
+    pub year: u16,
+    pub month: u8,
+    pub day: u8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[repr(C, packed)] // Fails to have correct size with repr(C)
 pub struct HiiRef {
-    pub QuestionId: QuestionId,
-    pub FormId: FormId,
-    pub FormSetGuid: Guid,
-    pub DevicePath: StringId,
+    pub question_id: QuestionId,
+    pub form_id: FormId,
+    pub formset_guid: Guid,
+    pub string_id: StringId,
 }
 
 #[derive(Clone, Copy)]
@@ -113,19 +113,20 @@ impl IfrTypeValueEnum {
     }
 }
 
+// XXX: Not part of spec
 #[repr(C)]
 pub struct HiiValue {
-    pub Kind: IfrTypeKind,
-    pub Buffer: *mut u8,
-    pub BufferLen: u16,
-    pub Value: IfrTypeValue,
+    pub kind: IfrTypeKind,
+    pub buffer: *mut u8,
+    pub buffer_len: u16,
+    pub value: IfrTypeValue,
 }
 
 #[derive(Clone, Copy, Debug)]
 #[repr(C)]
 pub struct IfrStatementHeader {
-    pub Prompt: StringId,
-    pub Help: StringId,
+    pub prompt: StringId,
+    pub help: StringId,
 }
 
 pub const IFR_FLAG_READ_ONLY: u8 = 0x01;
@@ -137,12 +138,12 @@ pub const IFR_FLAG_OPTIONS_ONLY: u8 = 0x80;
 #[derive(Clone, Copy, Debug)]
 #[repr(C, packed)] // Has incorrect size if not packed
 pub struct IfrQuestionHeader {
-    pub Header: IfrStatementHeader,
-    pub QuestionId: QuestionId,
-    pub VarStoreId: VarStoreId,
+    pub header: IfrStatementHeader,
+    pub question_id: QuestionId,
+    pub varstore_id: VarStoreId,
     // union { VarName: StringId, VarOffset: u16 }
-    pub VarStoreInfo: u16,
-    pub Flags: u8,
+    pub varstore_info: u16,
+    pub flags: u8,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -253,21 +254,21 @@ pub enum IfrOpCode {
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct IfrOpHeader {
-    pub OpCode: IfrOpCode,
-    pub Length_Scope: u8,
+    pub opcode: IfrOpCode,
+    pub length_scope: u8,
 }
 
 impl IfrOpHeader {
-    pub fn Length(&self) -> u8 {
-        self.Length_Scope & 0x7F
+    pub fn length(&self) -> u8 {
+        self.length_scope & 0x7F
     }
 
-    pub fn Scope(&self) -> bool {
-        self.Length_Scope & 0x80 == 0x80
+    pub fn scope(&self) -> bool {
+        self.length_scope & 0x80 == 0x80
     }
 
     pub unsafe fn cast<T>(&self) -> Option<&T> {
-        if self.Length() as usize >= mem::size_of::<T>() {
+        if self.length() as usize >= mem::size_of::<T>() {
             unsafe { Some(&*(self as *const Self as *const T)) }
         } else {
             None
@@ -283,7 +284,7 @@ macro_rules! unsafe_field {
                 let unsafe_self = &*(self_ptr as *const $struct);
                 let field_ptr = &unsafe_self.$field as *const $type;
                 let length = field_ptr.add(1) as usize - self_ptr as usize;
-                if self.Header.Length() as usize >= length {
+                if self.header.length() as usize >= length {
                     Some(&*field_ptr)
                 } else {
                     None
@@ -296,106 +297,106 @@ macro_rules! unsafe_field {
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrAction {
-    pub Header: IfrOpHeader,
-    pub QuestionHeader: IfrQuestionHeader,
+    pub header: IfrOpHeader,
+    pub question_header: IfrQuestionHeader,
 }
 
 #[repr(C)]
 struct UnsafeIfrAction {
     safe: IfrAction,
-    QuestionConfig: StringId,
+    question_config: StringId,
 }
 
 impl IfrAction {
-    unsafe_field!(UnsafeIfrAction, QuestionConfig, StringId);
+    unsafe_field!(UnsafeIfrAction, question_config, StringId);
 }
 
 #[derive(Debug)]
 #[repr(C, packed)] // Has incorrect size if not packed
 pub struct IfrCheckbox {
-    pub Header: IfrOpHeader,
-    pub Question: IfrQuestionHeader,
-    pub Flags: u8,
+    pub header: IfrOpHeader,
+    pub question: IfrQuestionHeader,
+    pub flags: u8,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrForm {
-    pub Header: IfrOpHeader,
-    pub FormId: FormId,
-    pub FormTitle: StringId,
+    pub header: IfrOpHeader,
+    pub form_id: FormId,
+    pub form_title: StringId,
 }
 
 #[derive(Debug)]
 #[repr(C, packed)] // Has incorrect size if not packed
 pub struct IfrNumeric {
-    pub Header: IfrOpHeader,
-    pub Question: IfrQuestionHeader,
-    pub Flags: u8,
+    pub header: IfrOpHeader,
+    pub question: IfrQuestionHeader,
+    pub flags: u8,
     //TODO: MinValue, MaxValue, Step
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrOneOf {
-    pub Header: IfrOpHeader,
-    pub Question: IfrQuestionHeader,
-    pub Flags: u8,
+    pub header: IfrOpHeader,
+    pub question: IfrQuestionHeader,
+    pub flags: u8,
     //TODO: MinValue, MaxValue, Step
 }
 
 #[repr(C)]
 pub struct IfrOneOfOption {
-    pub Header: IfrOpHeader,
-    pub Option: StringId,
-    pub Flags: u8,
-    pub Kind: IfrTypeKind,
-    pub Value: IfrTypeValue,
+    pub header: IfrOpHeader,
+    pub option: StringId,
+    pub flags: u8,
+    pub kind: IfrTypeKind,
+    pub value: IfrTypeValue,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrOrderedList {
-    pub Header: IfrOpHeader,
-    pub Question: IfrQuestionHeader,
-    pub MaxContainers: u8,
-    pub Flags: u8,
+    pub header: IfrOpHeader,
+    pub question: IfrQuestionHeader,
+    pub max_containers: u8,
+    pub flags: u8,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrRef {
-    pub Header: IfrOpHeader,
-    pub Question: IfrQuestionHeader,
+    pub header: IfrOpHeader,
+    pub question: IfrQuestionHeader,
 }
 
 #[repr(C)]
 struct UnsafeIfrRef {
     safe: IfrRef,
-    FormId: FormId,
-    QuestionId: QuestionId,
-    FormSetId: Guid,
-    DevicePath: *const u16,
+    form_id: FormId,
+    question_id: QuestionId,
+    formset_id: Guid,
+    device_path: *const u16,
 }
 
 impl IfrRef {
-    unsafe_field!(UnsafeIfrRef, FormId, FormId);
-    unsafe_field!(UnsafeIfrRef, QuestionId, QuestionId);
-    unsafe_field!(UnsafeIfrRef, FormSetId, Guid);
-    unsafe_field!(UnsafeIfrRef, DevicePath, *const u16);
+    unsafe_field!(UnsafeIfrRef, form_id, FormId);
+    unsafe_field!(UnsafeIfrRef, question_id, QuestionId);
+    unsafe_field!(UnsafeIfrRef, formset_id, Guid);
+    unsafe_field!(UnsafeIfrRef, device_path, *const u16);
 }
 
 #[repr(C, packed)] // Has incorrect size if not packed
 pub struct IfrSubtitle {
-    pub Header: IfrOpHeader,
-    pub Statement: IfrStatementHeader,
-    pub Flags: u8,
+    pub header: IfrOpHeader,
+    pub statement: IfrStatementHeader,
+    pub flags: u8,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct IfrText {
-    pub Header: IfrOpHeader,
-    pub Statement: IfrStatementHeader,
-    pub TextTwo: StringId,
+    pub header: IfrOpHeader,
+    pub statement: IfrStatementHeader,
+    pub text_two: StringId,
 }

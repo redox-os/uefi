@@ -18,8 +18,8 @@ pub const FILE_ARCHIVE: u64 = 0x20;
 
 #[repr(C)]
 pub struct SimpleFileSystem {
-    pub Revision: u64,
-    pub OpenVolume: extern "efiapi" fn(&mut SimpleFileSystem, Root: &mut *mut File) -> Status,
+    pub revision: u64,
+    pub open_volume: extern "efiapi" fn(&mut SimpleFileSystem, root: &mut *mut File) -> Status,
 }
 
 impl SimpleFileSystem {
@@ -28,27 +28,27 @@ impl SimpleFileSystem {
 
 #[repr(C)]
 pub struct FileInfo {
-    pub Size: u64,
-    pub FileSize: u64,
-    pub PhysicalSize: u64,
-    pub CreateTime: Time,
-    pub LastAccessTime: Time,
-    pub ModificationTime: Time,
-    pub Attribute: u64,
-    pub FileName: [u16; 256],
+    pub size: u64,
+    pub file_size: u64,
+    pub physical_size: u64,
+    pub create_time: Time,
+    pub last_access_time: Time,
+    pub modification_time: Time,
+    pub attribute: u64,
+    pub file_name: [u16; 256],
 }
 
 impl Default for FileInfo {
     fn default() -> Self {
         FileInfo {
-            Size: Default::default(),
-            FileSize: Default::default(),
-            PhysicalSize: Default::default(),
-            CreateTime: Default::default(),
-            LastAccessTime: Default::default(),
-            ModificationTime: Default::default(),
-            Attribute: Default::default(),
-            FileName: [0; 256],
+            size: Default::default(),
+            file_size: Default::default(),
+            physical_size: Default::default(),
+            create_time: Default::default(),
+            last_access_time: Default::default(),
+            modification_time: Default::default(),
+            attribute: Default::default(),
+            file_name: [0; 256],
         }
     }
 }
@@ -59,31 +59,31 @@ impl FileInfo {
 
 #[repr(C)]
 pub struct File {
-    pub Revision: u64,
-    pub Open: extern "efiapi" fn(
+    pub revision: u64,
+    pub open: extern "efiapi" fn(
         &mut File,
-        NewHandle: &mut *mut File,
-        FileName: *const u16,
-        OpenMode: u64,
-        Attributes: u64,
+        new_handle: &mut *mut File,
+        file_name: *const u16,
+        open_mode: u64,
+        attributes: u64,
     ) -> Status,
-    pub Close: extern "efiapi" fn(&mut File) -> Status,
-    pub Delete: extern "efiapi" fn(&mut File) -> Status,
-    pub Read: extern "efiapi" fn(&mut File, BufferSize: &mut usize, Buffer: *mut u8) -> Status,
-    pub Write: extern "efiapi" fn(&mut File, BufferSize: &mut usize, Buffer: *const u8) -> Status,
-    pub SetPosition: extern "efiapi" fn(&mut File, Position: u64) -> Status,
-    pub GetPosition: extern "efiapi" fn(&mut File, Position: &mut u64) -> Status,
-    pub GetInfo: extern "efiapi" fn(
+    pub close: extern "efiapi" fn(&mut File) -> Status,
+    pub delete: extern "efiapi" fn(&mut File) -> Status,
+    pub read: extern "efiapi" fn(&mut File, buffer_size: &mut usize, buffer: *mut u8) -> Status,
+    pub write: extern "efiapi" fn(&mut File, buffer_size: &mut usize, buffer: *const u8) -> Status,
+    pub set_position: extern "efiapi" fn(&mut File, position: u64) -> Status,
+    pub get_position: extern "efiapi" fn(&mut File, position: &mut u64) -> Status,
+    pub get_info: extern "efiapi" fn(
         &mut File,
-        InformationType: &Guid,
-        BufferSize: &mut usize,
-        Buffer: *mut u8,
+        information_type: &Guid,
+        buffer_size: &mut usize,
+        buffer: *mut u8,
     ) -> Status,
-    pub SetInfo: extern "efiapi" fn(
+    pub set_info: extern "efiapi" fn(
         &mut File,
-        InformationType: &Guid,
-        BufferSize: &mut usize,
-        Buffer: *const u8,
+        information_type: &Guid,
+        buffer_size: &mut usize,
+        buffer: *const u8,
     ) -> Status,
-    pub Flush: extern "efiapi" fn(&mut File) -> Status,
+    pub flush: extern "efiapi" fn(&mut File) -> Status,
 }

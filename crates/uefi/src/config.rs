@@ -4,6 +4,6 @@ use crate::prelude::*;
 
 #[repr(C)]
 pub struct ConfigurationTable {
-    pub VendorGuid: Guid,
-    pub VendorTable: usize,
+    pub vendor_guid: Guid,
+    pub vendor_table: usize,
 }
