@@ -89,66 +89,66 @@ impl SectionType {
 #[derive(Debug)]
 #[repr(C)]
 pub struct FvWriteFileData {
-    pub NameGuid: *const Guid,
-    pub Type: FvFiletype,
-    pub FileAttributes: FvFileAttributes,
-    pub Buffer: *const u8,
-    pub BufferSize: u32,
+    pub name_guid: *const Guid,
+    pub r#type: FvFiletype,
+    pub file_attributes: FvFileAttributes,
+    pub buffer: *const u8,
+    pub buffer_size: u32,
 }
 
 /// EFI_FIRMWARE_VOLUME2_PROTOCOL
 #[derive(Debug)]
 #[repr(C)]
 pub struct FirmwareVolume2 {
-    pub GetVolumeAttributes:
-        extern "efiapi" fn(This: &Self, FvAttributes: &mut FvAttributes) -> Status,
-    pub SetVolumeAttributes:
-        extern "efiapi" fn(This: &Self, FvAttributes: &mut FvAttributes) -> Status,
-    pub ReadFile: extern "efiapi" fn(
-        This: &Self,
-        NameGuid: &Guid,
-        Buffer: &mut *mut u8,
-        BufferSize: &mut usize,
-        FoundType: &mut FvFiletype,
-        FileAttributes: &mut FvFileAttributes,
-        AuthenticationStatus: &mut u32,
+    pub get_volume_attributes:
+        extern "efiapi" fn(this: &Self, fv_attributes: &mut FvAttributes) -> Status,
+    pub set_volume_attributes:
+        extern "efiapi" fn(this: &Self, fv_attributes: &mut FvAttributes) -> Status,
+    pub read_file: extern "efiapi" fn(
+        this: &Self,
+        name_guid: &Guid,
+        buffer: &mut *mut u8,
+        buffer_size: &mut usize,
+        found_type: &mut FvFiletype,
+        file_attributes: &mut FvFileAttributes,
+        authentication_status: &mut u32,
     ) -> Status,
-    pub ReadSection: extern "efiapi" fn(
-        This: &Self,
-        NameGuid: &Guid,
-        SectionType: SectionType,
-        SectionInstance: usize,
-        Buffer: &mut *mut u8,
-        BufferSize: &mut usize,
-        AuthenticationStatus: &mut u32,
+    pub read_section: extern "efiapi" fn(
+        this: &Self,
+        name_guid: &Guid,
+        section_type: SectionType,
+        section_instance: usize,
+        buffer: &mut *mut u8,
+        buffer_size: &mut usize,
+        authentication_status: &mut u32,
     ) -> Status,
-    pub WriteFile: extern "efiapi" fn(
-        This: &Self,
-        NumberOfFiles: u32,
-        WritePolicy: FvWritePolicy,
-        FileData: &FvWriteFileData,
+    pub write_file: extern "efiapi" fn(
+        this: &Self,
+        number_of_files: u32,
+        write_policy: FvWritePolicy,
+        file_data: &FvWriteFileData,
     ) -> Status,
-    pub GetNextFile: extern "efiapi" fn(
-        This: &Self,
-        Key: *mut u8,
-        FileType: &mut FvFiletype,
-        NameGuid: &mut Guid,
-        Attributes: &mut FvFileAttributes,
-        Size: &mut usize,
+    pub get_next_file: extern "efiapi" fn(
+        this: &Self,
+        key: *mut u8,
+        file_type: &mut FvFiletype,
+        name_guid: &mut Guid,
+        attributes: &mut FvFileAttributes,
+        size: &mut usize,
     ) -> Status,
-    pub KeySize: u32,
-    pub ParentHandle: Handle,
-    pub GetInfo: extern "efiapi" fn(
-        This: &Self,
-        InformationType: &Guid,
-        BufferSize: &mut usize,
-        Buffer: *mut u8,
+    pub key_size: u32,
+    pub parent_handle: Handle,
+    pub get_info: extern "efiapi" fn(
+        this: &Self,
+        information_type: &Guid,
+        buffer_size: &mut usize,
+        buffer: *mut u8,
     ) -> Status,
-    pub SetInfo: extern "efiapi" fn(
-        This: &Self,
-        InformationType: &Guid,
-        BufferSize: usize,
-        Buffer: *const u8,
+    pub set_info: extern "efiapi" fn(
+        this: &Self,
+        information_type: &Guid,
+        buffer_size: usize,
+        buffer: *const u8,
     ) -> Status,
 }
 
@@ -160,33 +160,33 @@ impl FirmwareVolume2 {
 #[derive(Debug)]
 #[repr(C)]
 pub struct FirmwareVolumeBlock2 {
-    pub GetAttributes: extern "efiapi" fn(This: &Self, Attributes: &mut FvbAttributes2) -> Status,
-    pub SetAttributes: extern "efiapi" fn(This: &Self, Attributes: &mut FvbAttributes2) -> Status,
-    pub GetPhysicalAddress:
-        extern "efiapi" fn(This: &Self, Address: &mut PhysicalAddress) -> Status,
-    pub GetBlockSize: extern "efiapi" fn(
-        This: &Self,
-        Lba: u64,
-        BlockSize: &mut usize,
-        NumberOfBlocks: &mut usize,
+    pub get_attributes: extern "efiapi" fn(this: &Self, attributes: &mut FvbAttributes2) -> Status,
+    pub set_attributes: extern "efiapi" fn(this: &Self, attributes: &mut FvbAttributes2) -> Status,
+    pub get_physical_address:
+        extern "efiapi" fn(this: &Self, address: &mut PhysicalAddress) -> Status,
+    pub get_block_size: extern "efiapi" fn(
+        this: &Self,
+        lba: u64,
+        block_size: &mut usize,
+        number_of_blocks: &mut usize,
     ) -> Status,
-    pub Read: extern "efiapi" fn(
-        This: &Self,
-        Lba: u64,
-        Offset: usize,
-        NumBytes: &mut usize,
-        Buffer: *mut u8,
+    pub read: extern "efiapi" fn(
+        this: &Self,
+        lba: u64,
+        offset: usize,
+        num_bytes: &mut usize,
+        buffer: *mut u8,
     ) -> Status,
-    pub Write: extern "efiapi" fn(
-        This: &Self,
-        Lba: u64,
-        Offset: usize,
-        NumBytes: &mut usize,
-        Buffer: *mut u8,
+    pub write: extern "efiapi" fn(
+        this: &Self,
+        lba: u64,
+        offset: usize,
+        num_bytes: &mut usize,
+        buffer: *mut u8,
     ) -> Status,
     // TODO: Change to efiapi
-    EraseBlocks: extern "C" fn(This: &Self, ...) -> Status,
-    pub ParentHandle: Handle,
+    erase_blocks: extern "C" fn(this: &Self, ...) -> Status,
+    pub parent_handle: Handle,
 }
 
 impl FirmwareVolumeBlock2 {

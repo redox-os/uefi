@@ -5,10 +5,10 @@ use crate::prelude::*;
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct GraphicsBltPixel {
-    pub Blue: u8,
-    pub Green: u8,
-    pub Red: u8,
-    pub Reserved: u8,
+    pub blue: u8,
+    pub green: u8,
+    pub red: u8,
+    pub reserved: u8,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -60,10 +60,10 @@ pub enum GraphicsPixelFormat {
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct GraphicsPixelBitmask {
-    pub RedMask: u32,
-    pub GreenMask: u32,
-    pub BlueMask: u32,
-    pub ReservedMask: u32,
+    pub red_mask: u32,
+    pub green_mask: u32,
+    pub blue_mask: u32,
+    pub reserved_mask: u32,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -71,50 +71,50 @@ pub struct GraphicsPixelBitmask {
 pub struct GraphicsOutputModeInfo {
     /// The version of this data structure. A value of zero represents the
     /// EFI_GRAPHICS_OUTPUT_MODE_INFORMATION structure as defined in this specification.
-    pub Version: u32,
+    pub version: u32,
     /// The size of video screen in pixels in the X dimension.
-    pub HorizontalResolution: u32,
+    pub horizontal_resolution: u32,
     /// The size of video screen in pixels in the Y dimension.
-    pub VerticalResolution: u32,
+    pub vertical_resolution: u32,
     /// Enumeration that defines the physical format of the pixel. A value of PixelBltOnly
     /// implies that a linear frame buffer is not available for this mode.
-    pub PixelFormat: GraphicsPixelFormat,
+    pub pixel_format: GraphicsPixelFormat,
     /// This bit-mask is only valid if PixelFormat is set to PixelPixelBitMask.
     /// A bit being set defines what bits are used for what purpose such as Red, Green, Blue, or Reserved.
-    pub PixelInformation: GraphicsPixelBitmask,
+    pub pixel_information: GraphicsPixelBitmask,
     /// Defines the number of pixel elements per video memory line.
-    pub PixelsPerScanLine: u32,
+    pub pixels_per_scan_line: u32,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct GraphicsOutputMode {
     /// The number of modes supported by QueryMode() and SetMode().
-    pub MaxMode: u32,
+    pub max_mode: u32,
     /// Current Mode of the graphics device. Valid mode numbers are 0 to MaxMode -1.
-    pub Mode: u32,
+    pub mode: u32,
     /// Pointer to read-only EFI_GRAPHICS_OUTPUT_MODE_INFORMATION data.
-    pub Info: &'static GraphicsOutputModeInfo,
+    pub info: &'static GraphicsOutputModeInfo,
     /// Size of Info structure in bytes.
-    pub SizeOfInfo: usize,
+    pub size_of_info: usize,
     /// Base address of graphics linear frame buffer.
     /// Offset zero in FrameBufferBase represents the upper left pixel of the display.
-    pub FrameBufferBase: usize,
+    pub frame_buffer_base: usize,
     /// Amount of frame buffer needed to support the active mode as defined by
     /// PixelsPerScanLine xVerticalResolution x PixelElementSize.
-    pub FrameBufferSize: usize,
+    pub frame_buffer_size: usize,
 }
 
 #[repr(C)]
 pub struct GraphicsOutput {
-    pub QueryMode: extern "efiapi" fn(
+    pub query_mode: extern "efiapi" fn(
         &mut GraphicsOutput,
         u32,
         &mut usize,
         &mut *mut GraphicsOutputModeInfo,
     ) -> Status,
-    pub SetMode: extern "efiapi" fn(&mut GraphicsOutput, u32) -> Status,
-    pub Blt: extern "efiapi" fn(
+    pub set_mode: extern "efiapi" fn(&mut GraphicsOutput, u32) -> Status,
+    pub blt: extern "efiapi" fn(
         &mut GraphicsOutput,
         *mut GraphicsBltPixel,
         GraphicsBltOp,
@@ -126,7 +126,7 @@ pub struct GraphicsOutput {
         usize,
         usize,
     ) -> Status,
-    pub Mode: &'static mut GraphicsOutputMode,
+    pub mode: &'static mut GraphicsOutputMode,
 }
 
 impl GraphicsOutput {

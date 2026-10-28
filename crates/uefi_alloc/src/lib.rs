@@ -25,7 +25,7 @@ unsafe impl GlobalAlloc for Allocator {
         let uefi = unsafe { UEFI.expect("__rust_allocate: uefi not initialized") };
         let mut ptr = 0;
         let res = unsafe {
-            (uefi.as_ref().BootServices.AllocatePool)(
+            (uefi.as_ref().boot_services.allocate_pool)(
                 MemoryType::EfiLoaderData,
                 layout.size(),
                 &mut ptr,
@@ -40,6 +40,6 @@ unsafe impl GlobalAlloc for Allocator {
 
     unsafe fn dealloc(&self, ptr: *mut u8, _layout: Layout) {
         let uefi = unsafe { UEFI.expect("__rust_deallocate: uefi not initialized") };
-        let _ = unsafe { (uefi.as_ref().BootServices.FreePool)(ptr as usize) };
+        let _ = unsafe { (uefi.as_ref().boot_services.free_pool)(ptr as usize) };
     }
 }

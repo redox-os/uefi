@@ -24,7 +24,7 @@ impl Protocol<SimpleFileSystem> for FileSystem {
 impl FileSystem {
     pub fn root(&mut self) -> Result<Dir> {
         let mut interface = ptr::null_mut::<InnerFile>();
-        let status = (self.0.OpenVolume)(self.0, &mut interface);
+        let status = (self.0.open_volume)(self.0, &mut interface);
 
         match status {
             Status::SUCCESS => Ok(Dir(File(unsafe { &mut *interface }))),
@@ -42,7 +42,7 @@ impl File {
             slice::from_raw_parts_mut(&mut info as *mut _ as *mut u8, mem::size_of_val(&info))
         };
         let mut len = buf.len();
-        let status = (self.0.GetInfo)(self.0, &FileInfo::ID, &mut len, buf.as_mut_ptr());
+        let status = (self.0.get_info)(self.0, &FileInfo::ID, &mut len, buf.as_mut_ptr());
 
         match status {
             Status::SUCCESS => Ok(info),
@@ -52,7 +52,7 @@ impl File {
 
     pub fn read(&mut self, buf: &mut [u8]) -> Result<usize> {
         let mut len = buf.len();
-        let status = (self.0.Read)(self.0, &mut len, buf.as_mut_ptr());
+        let status = (self.0.read)(self.0, &mut len, buf.as_mut_ptr());
 
         match status {
             Status::SUCCESS => Ok(len),
@@ -80,7 +80,7 @@ impl File {
 
     pub fn write(&mut self, buf: &[u8]) -> Result<usize> {
         let mut len = buf.len();
-        let status = (self.0.Write)(self.0, &mut len, buf.as_ptr());
+        let status = (self.0.write)(self.0, &mut len, buf.as_ptr());
 
         match status {
             Status::SUCCESS => Ok(len),
@@ -91,7 +91,7 @@ impl File {
 
 impl Drop for File {
     fn drop(&mut self) {
-        let _ = (self.0.Close)(self.0);
+        let _ = (self.0.close)(self.0);
     }
 }
 
@@ -100,7 +100,7 @@ pub struct Dir(pub File);
 impl Dir {
     pub fn open(&mut self, filename: &[u16]) -> Result<File> {
         let mut interface = ptr::null_mut::<InnerFile>();
-        let status = ((self.0).0.Open)(
+        let status = ((self.0).0.open)(
             (self.0).0,
             &mut interface,
             filename.as_ptr(),

@@ -11,11 +11,11 @@ pub struct VirtualAddress(pub u64);
 #[derive(Clone, Copy, Debug, Default)]
 #[repr(C)]
 pub struct MemoryDescriptor {
-    pub Type: u32,
-    pub PhysicalStart: PhysicalAddress,
-    pub VirtualStart: VirtualAddress,
-    pub NumberOfPages: u64,
-    pub Attribute: u64,
+    pub r#type: u32,
+    pub physical_start: PhysicalAddress,
+    pub virtual_start: VirtualAddress,
+    pub number_of_pages: u64,
+    pub attribute: u64,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -21,120 +21,120 @@ pub enum LocateSearchType {
 
 #[repr(C)]
 pub struct BootServices {
-    pub Hdr: TableHeader,
-    RaiseTpl: extern "efiapi" fn(NewTpl: Tpl) -> usize,
-    RestoreTpl: extern "efiapi" fn(OldTpl: Tpl),
-    pub AllocatePages: extern "efiapi" fn(
-        AllocType: usize,
-        MemoryType: MemoryType,
-        Pages: usize,
-        Memory: &mut usize,
+    pub hdr: TableHeader,
+    raise_tpl: extern "efiapi" fn(new_tpl: Tpl) -> usize,
+    restore_tpl: extern "efiapi" fn(old_tpl: Tpl),
+    pub allocate_pages: extern "efiapi" fn(
+        alloc_type: usize,
+        memory_type: MemoryType,
+        pages: usize,
+        memory: &mut usize,
     ) -> Status,
-    pub FreePages: extern "efiapi" fn(Memory: usize, Pages: usize) -> Status,
-    pub GetMemoryMap: extern "efiapi" fn(
-        MemoryMapSize: &mut usize,
-        MemoryMap: *mut MemoryDescriptor,
-        MapKey: &mut usize,
-        DescriptorSize: &mut usize,
-        DescriptorVersion: &mut u32,
+    pub free_pages: extern "efiapi" fn(memory: usize, pages: usize) -> Status,
+    pub get_memory_map: extern "efiapi" fn(
+        memory_map_size: &mut usize,
+        memory_map: *mut MemoryDescriptor,
+        map_key: &mut usize,
+        descriptor_size: &mut usize,
+        descriptor_version: &mut u32,
     ) -> Status,
-    pub AllocatePool:
-        extern "efiapi" fn(PoolType: MemoryType, Size: usize, Buffer: &mut usize) -> Status,
-    pub FreePool: extern "efiapi" fn(Buffer: usize) -> Status,
-    pub CreateEvent: extern "efiapi" fn(
-        Kind: u32,
-        NotifyTpl: Tpl,
-        NotifyFunction: extern "efiapi" fn(Event: Event, Context: usize /* *mut c_void */),
-        NotifyContext: usize, /* *mut c_void */
-        Event: &mut Event,
+    pub allocate_pool:
+        extern "efiapi" fn(pool_type: MemoryType, size: usize, buffer: &mut usize) -> Status,
+    pub free_pool: extern "efiapi" fn(buffer: usize) -> Status,
+    pub create_event: extern "efiapi" fn(
+        kind: u32,
+        notify_tpl: Tpl,
+        notify_function: extern "efiapi" fn(event: Event, context: usize /* *mut c_void */),
+        notify_context: usize, /* *mut c_void */
+        event: &mut Event,
     ) -> Status,
-    SetTimer: extern "efiapi" fn(),
-    pub WaitForEvent:
-        extern "efiapi" fn(NumberOfEvents: usize, Event: *const Event, Index: &mut usize) -> Status,
-    SignalEvent: extern "efiapi" fn(),
-    CloseEvent: extern "efiapi" fn(),
-    CheckEvent: extern "efiapi" fn(),
-    pub InstallProtocolInterface: extern "efiapi" fn(
-        Handle: &mut Handle,
-        Protocol: &Guid,
-        InterfaceType: InterfaceType,
-        Interface: usize,
+    set_timer: extern "efiapi" fn(),
+    pub wait_for_event:
+        extern "efiapi" fn(number_of_events: usize, event: *const Event, index: &mut usize) -> Status,
+    signal_event: extern "efiapi" fn(),
+    close_event: extern "efiapi" fn(),
+    check_event: extern "efiapi" fn(),
+    pub install_protocol_interface: extern "efiapi" fn(
+        handle: &mut Handle,
+        protocol: &Guid,
+        interface_type: InterfaceType,
+        interface: usize,
     ) -> Status,
-    ReinstallProtocolInterface: extern "efiapi" fn(),
-    pub UninstallProtocolInterface:
-        extern "efiapi" fn(Handle: Handle, Protocol: &Guid, Interface: usize) -> Status,
-    pub HandleProtocol:
-        extern "efiapi" fn(Handle: Handle, Protocol: &Guid, Interface: &mut usize) -> Status,
+    reinstall_protocol_interface: extern "efiapi" fn(),
+    pub uninstall_protocol_interface:
+        extern "efiapi" fn(handle: Handle, protocol: &Guid, interface: usize) -> Status,
+    pub handle_protocol:
+        extern "efiapi" fn(handle: Handle, protocol: &Guid, interface: &mut usize) -> Status,
     _rsvd: usize,
-    RegisterProtocolNotify: extern "efiapi" fn(),
-    pub LocateHandle: extern "efiapi" fn(
-        SearchType: LocateSearchType,
-        Protocol: *const Guid,
-        SearchKey: *const usize,
-        BufferSize: &mut usize,
-        Buffer: *mut Handle,
+    register_protocol_notify: extern "efiapi" fn(),
+    pub locate_handle: extern "efiapi" fn(
+        search_type: LocateSearchType,
+        protocol: *const Guid,
+        search_key: *const usize,
+        buffer_size: &mut usize,
+        buffer: *mut Handle,
     ) -> Status,
-    LocateDevicePath: extern "efiapi" fn(),
-    InstallConfigurationTable: extern "efiapi" fn(),
-    pub LoadImage: extern "efiapi" fn(
-        BootPolicy: bool,
-        ParentImageHandle: Handle,
-        DevicePath: usize, /*TODO*/
-        SourceBuffer: *const u8,
-        SourceSize: usize,
-        ImageHandle: &mut Handle,
+    locate_device_path: extern "efiapi" fn(),
+    install_configuration_table: extern "efiapi" fn(),
+    pub load_image: extern "efiapi" fn(
+        boot_policy: bool,
+        parent_image_handle: Handle,
+        device_path: usize, /*TODO*/
+        source_buffer: *const u8,
+        source_size: usize,
+        image_handle: &mut Handle,
     ) -> Status,
-    pub StartImage: extern "efiapi" fn(
-        ImageHandle: Handle,
-        ExitDataSize: &mut usize,
-        ExitData: &mut *mut u16,
+    pub start_image: extern "efiapi" fn(
+        image_handle: Handle,
+        exit_data_size: &mut usize,
+        exit_data: &mut *mut u16,
     ) -> Status,
-    pub Exit: extern "efiapi" fn(
-        ImageHandle: Handle,
-        ExitStatus: isize,
-        ExitDataSize: usize,
-        ExitData: *const u16,
+    pub exit: extern "efiapi" fn(
+        image_handle: Handle,
+        exit_status: isize,
+        exit_data_size: usize,
+        exit_data: *const u16,
     ) -> Status,
-    UnloadImage: extern "efiapi" fn(),
-    pub ExitBootServices: extern "efiapi" fn(ImageHandle: Handle, MapKey: usize) -> Status,
-    GetNextMonotonicCount: extern "efiapi" fn(),
-    pub Stall: extern "efiapi" fn(Microseconds: usize) -> Status,
-    pub SetWatchdogTimer: extern "efiapi" fn(
-        Timeout: usize,
-        WatchdogCode: u64,
-        DataSize: usize,
-        WatchdogData: *const u16,
+    unload_image: extern "efiapi" fn(),
+    pub exit_boot_services: extern "efiapi" fn(image_handle: Handle, map_key: usize) -> Status,
+    get_next_monotonic_count: extern "efiapi" fn(),
+    pub stall: extern "efiapi" fn(microseconds: usize) -> Status,
+    pub set_watchdog_timer: extern "efiapi" fn(
+        timeout: usize,
+        watchdog_code: u64,
+        data_size: usize,
+        watchdog_data: *const u16,
     ) -> Status,
-    ConnectController: extern "efiapi" fn(),
-    DisconnectController: extern "efiapi" fn(),
-    OpenProtocol: extern "efiapi" fn(),
-    CloseProtocol: extern "efiapi" fn(),
-    OpenProtocolInformation: extern "efiapi" fn(),
-    pub ProtocolsPerHandle: extern "efiapi" fn(
-        Handle: Handle,
-        ProtocolBuffer: *mut Guid,
-        ProtocolBufferCount: usize,
+    connect_controller: extern "efiapi" fn(),
+    disconnect_controller: extern "efiapi" fn(),
+    open_protocol: extern "efiapi" fn(),
+    close_protocol: extern "efiapi" fn(),
+    open_protocol_information: extern "efiapi" fn(),
+    pub protocols_per_handle: extern "efiapi" fn(
+        handle: Handle,
+        protocol_buffer: *mut Guid,
+        protocol_buffer_count: usize,
     ) -> Status,
-    pub LocateHandleBuffer: extern "efiapi" fn(
-        SearchType: LocateSearchType,
-        Protocol: *const Guid,
-        SearchKey: *const usize,
-        NoHandles: &mut usize,
-        Buffer: &mut *mut Handle,
+    pub locate_handle_buffer: extern "efiapi" fn(
+        search_type: LocateSearchType,
+        protocol: *const Guid,
+        search_key: *const usize,
+        no_handles: &mut usize,
+        buffer: &mut *mut Handle,
     ) -> Status,
-    pub LocateProtocol:
-        extern "efiapi" fn(Protocol: &Guid, Registration: usize, Interface: &mut usize) -> Status,
-    InstallMultipleProtocolInterfaces: extern "efiapi" fn(),
-    UninstallMultipleProtocolInterfaces: extern "efiapi" fn(),
-    CalculateCrc32: extern "efiapi" fn(),
-    CopyMem: extern "efiapi" fn(),
-    SetMem: extern "efiapi" fn(),
-    pub CreateEventEx: extern "efiapi" fn(
-        Kind: u32,
-        NotifyTpl: Tpl,
-        NotifyFunction: extern "efiapi" fn(Event: Event, Context: usize /* *mut c_void */),
-        NotifyContext: usize, /* *mut c_void */
-        EventGroup: *const Guid,
-        Event: &mut Event,
+    pub locate_protocol:
+        extern "efiapi" fn(protocol: &Guid, registration: usize, interface: &mut usize) -> Status,
+    install_multiple_protocol_interfaces: extern "efiapi" fn(),
+    uninstall_multiple_protocol_interfaces: extern "efiapi" fn(),
+    calculate_crc32: extern "efiapi" fn(),
+    copy_mem: extern "efiapi" fn(),
+    set_mem: extern "efiapi" fn(),
+    pub create_event_ex: extern "efiapi" fn(
+        kind: u32,
+        notify_tpl: Tpl,
+        notify_function: extern "efiapi" fn(event: Event, context: usize /* *mut c_void */),
+        notify_context: usize, /* *mut c_void */
+        event_group: *const Guid,
+        event: &mut Event,
     ) -> Status,
 }

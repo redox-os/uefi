@@ -9,74 +9,74 @@ use crate::time::{Time, TimeCapabilities};
 
 #[repr(C)]
 pub struct RuntimeServices {
-    pub Hdr: TableHeader,
+    pub hdr: TableHeader,
 
-    pub GetTime: extern "efiapi" fn(Time: &mut Time, Capabilities: *mut TimeCapabilities) -> Status,
+    pub get_time: extern "efiapi" fn(time: &mut Time, capabilities: *mut TimeCapabilities) -> Status,
 
-    pub SetTime: extern "efiapi" fn(Time: &Time) -> Status,
+    pub set_time: extern "efiapi" fn(time: &Time) -> Status,
 
-    pub GetWakeupTime:
-        extern "efiapi" fn(Enabled: &mut bool, Pending: &mut bool, Time: &mut Time) -> Status,
+    pub get_wakeup_time:
+        extern "efiapi" fn(enabled: &mut bool, pending: &mut bool, time: &mut Time) -> Status,
 
-    pub SetWakeupTime: extern "efiapi" fn(Enable: bool, Time: *const Time) -> Status,
+    pub set_wakeup_time: extern "efiapi" fn(enable: bool, time: *const Time) -> Status,
 
-    pub SetVirtualAddressMap: extern "efiapi" fn(
-        MemoryMapSize: usize,
-        DescriptorSize: usize,
-        DescriptorVersion: u32,
-        VirtualMap: *const MemoryDescriptor,
+    pub set_virtual_address_map: extern "efiapi" fn(
+        memory_map_size: usize,
+        descriptor_size: usize,
+        descriptor_version: u32,
+        virtual_map: *const MemoryDescriptor,
     ) -> Status,
 
-    pub ConvertPointer: extern "efiapi" fn(DebugDisposition: usize, Address: &mut usize) -> Status,
+    pub convert_pointer: extern "efiapi" fn(debug_disposition: usize, address: &mut usize) -> Status,
 
-    pub GetVariable: extern "efiapi" fn(
-        VariableName: *const u16,
-        VendorGuid: &Guid,
-        Attributes: *mut u32,
-        DataSize: &mut usize,
-        Data: *mut u8,
+    pub get_variable: extern "efiapi" fn(
+        variable_name: *const u16,
+        vendor_guid: &Guid,
+        attributes: *mut u32,
+        data_size: &mut usize,
+        data: *mut u8,
     ) -> Status,
 
-    pub GetNextVariableName: extern "efiapi" fn(
-        VariableNameSize: &mut usize,
-        VariableName: *mut u16,
-        VendorGuid: &mut Guid,
+    pub get_next_variable_name: extern "efiapi" fn(
+        variable_name_size: &mut usize,
+        variable_name: *mut u16,
+        vendor_guid: &mut Guid,
     ) -> Status,
 
-    pub SetVariable: extern "efiapi" fn(
-        VariableName: *const u16,
-        VendorGuid: &Guid,
-        Attributes: u32,
-        DataSize: usize,
-        Data: *const u8,
+    pub set_variable: extern "efiapi" fn(
+        variable_name: *const u16,
+        vendor_guid: &Guid,
+        attributes: u32,
+        data_size: usize,
+        data: *const u8,
     ) -> Status,
 
-    pub GetNextHighMonotonicCount: extern "efiapi" fn(HighCount: &mut u32) -> Status,
+    pub get_next_high_monotonic_count: extern "efiapi" fn(high_count: &mut u32) -> Status,
 
-    pub ResetSystem: extern "efiapi" fn(
-        ResetType: ResetType,
-        ResetStatus: Status,
-        DataSize: usize,
-        ResetData: *const u8,
+    pub reset_system: extern "efiapi" fn(
+        reset_type: ResetType,
+        reset_status: Status,
+        data_size: usize,
+        reset_data: *const u8,
     ) -> !,
 
-    pub UpdateCapsule: extern "efiapi" fn(
-        CapsuleHeaderArray: *const *const CapsuleHeader,
-        CapsuleCount: usize,
-        ScatterGatherList: PhysicalAddress,
+    pub update_capsule: extern "efiapi" fn(
+        capsule_header_array: *const *const CapsuleHeader,
+        capsule_count: usize,
+        scatter_gather_list: PhysicalAddress,
     ) -> Status,
 
-    pub QueryCapsuleCapabilities: extern "efiapi" fn(
-        CapsuleHeaderArray: *const *const CapsuleHeader,
-        CapsuleCount: usize,
-        MaximumCapsuleSize: &mut u64,
-        ResetType: &mut ResetType,
+    pub query_capsule_capabilities: extern "efiapi" fn(
+        capsule_header_array: *const *const CapsuleHeader,
+        capsule_count: usize,
+        maximum_capsule_size: &mut u64,
+        reset_type: &mut ResetType,
     ) -> Status,
 
-    pub QueryVariableInfo: extern "efiapi" fn(
-        Attributes: u32,
-        MaximumVariableStorageSize: &mut u64,
-        RemainingVariableStorageSize: &mut u64,
-        MaximumVariableSize: &mut u64,
+    pub query_variable_info: extern "efiapi" fn(
+        attributes: u32,
+        maximum_variable_storage_size: &mut u64,
+        remaining_variable_storage_size: &mut u64,
+        maximum_variable_size: &mut u64,
     ) -> Status,
 }

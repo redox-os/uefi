@@ -5,29 +5,29 @@ use crate::prelude::*;
 #[derive(Clone, Copy, Debug)]
 #[repr(C)]
 pub struct SimplePointerMode {
-    pub ResolutionX: u64,
-    pub ResolutionY: u64,
-    pub ResolutionZ: u64,
-    pub LeftButton: bool,
-    pub RightButton: bool,
+    pub resolution_x: u64,
+    pub resolution_y: u64,
+    pub resolution_z: u64,
+    pub left_button: bool,
+    pub right_button: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
 #[repr(C)]
 pub struct SimplePointerState {
-    pub RelativeMovementX: i32,
-    pub RelativeMovementY: i32,
-    pub RelativeMovementZ: i32,
-    pub LeftButton: bool,
-    pub RightButton: bool,
+    pub relative_movement_x: i32,
+    pub relative_movement_y: i32,
+    pub relative_movement_z: i32,
+    pub left_button: bool,
+    pub right_button: bool,
 }
 
 #[repr(C)]
 pub struct SimplePointer {
-    pub Reset: extern "efiapi" fn(&mut SimplePointer, ExtendedVerification: bool) -> Status,
-    pub GetState: extern "efiapi" fn(&mut SimplePointer, State: &mut SimplePointerState) -> Status,
-    pub WaitForInput: Event,
-    pub Mode: &'static mut SimplePointerMode,
+    pub reset: extern "efiapi" fn(&mut SimplePointer, extended_verification: bool) -> Status,
+    pub get_state: extern "efiapi" fn(&mut SimplePointer, state: &mut SimplePointerState) -> Status,
+    pub wait_for_input: Event,
+    pub mode: &'static mut SimplePointerMode,
 }
 
 impl SimplePointer {

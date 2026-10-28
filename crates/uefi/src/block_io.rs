@@ -4,37 +4,37 @@ use crate::prelude::*;
 
 #[repr(C)]
 pub struct BlockIoMedia {
-    pub MediaId: u32,
-    pub RemovableMedia: bool,
-    pub MediaPresent: bool,
-    pub LogicalPartition: bool,
-    pub ReadOnly: bool,
-    pub WriteCaching: bool,
-    pub BlockSize: u32,
-    pub IoAlign: u32,
-    pub LastBlock: u64,
+    pub media_id: u32,
+    pub removable_media: bool,
+    pub media_present: bool,
+    pub logical_partition: bool,
+    pub read_only: bool,
+    pub write_caching: bool,
+    pub block_size: u32,
+    pub io_align: u32,
+    pub last_block: u64,
 }
 
 #[repr(C)]
 pub struct BlockIo {
-    pub Revision: u64,
-    pub Media: &'static BlockIoMedia,
-    pub Reset: extern "efiapi" fn(&BlockIo, ExtendedVerification: bool) -> Status,
-    pub ReadBlocks: extern "efiapi" fn(
+    pub revision: u64,
+    pub media: &'static BlockIoMedia,
+    pub reset: extern "efiapi" fn(&BlockIo, extended_verification: bool) -> Status,
+    pub read_blocks: extern "efiapi" fn(
         &BlockIo,
-        MediaId: u32,
-        LBA: u64,
-        BufferSize: usize,
-        Buffer: *mut u8,
+        media_id: u32,
+        lba: u64,
+        buffer_size: usize,
+        buffer: *mut u8,
     ) -> Status,
-    pub WriteBlocks: extern "efiapi" fn(
+    pub write_blocks: extern "efiapi" fn(
         &BlockIo,
-        MediaId: u32,
-        LBA: u64,
-        BufferSize: usize,
-        Buffer: *const u8,
+        media_id: u32,
+        lba: u64,
+        buffer_size: usize,
+        buffer: *const u8,
     ) -> Status,
-    pub FlushBlocks: extern "efiapi" fn(&BlockIo) -> Status,
+    pub flush_blocks: extern "efiapi" fn(&BlockIo) -> Status,
 }
 
 impl BlockIo {

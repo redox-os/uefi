@@ -27,57 +27,57 @@ pub enum SibtKind {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtHeader {
-    pub BlockType: SibtKind,
+    pub block_type: SibtKind,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtDuplicate {
-    pub Header: SibtHeader,
-    pub StringId: StringId,
+    pub header: SibtHeader,
+    pub string_id: StringId,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtEnd {
-    pub Header: SibtHeader,
+    pub header: SibtHeader,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtExt1 {
-    pub Header: SibtHeader,
-    pub BlockType2: u8,
-    pub Length: u8,
+    pub header: SibtHeader,
+    pub block_type2: u8,
+    pub length: u8,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtExt2 {
-    pub Header: SibtHeader,
-    pub BlockType2: u8,
-    pub Length: u16,
+    pub header: SibtHeader,
+    pub block_type2: u8,
+    pub length: u16,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtExt4 {
-    pub Header: SibtHeader,
-    pub BlockType2: u8,
-    pub Length: u32,
+    pub header: SibtHeader,
+    pub block_type2: u8,
+    pub length: u32,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtFont {
-    pub Header: SibtHeader,
-    pub FontId: u8,
-    pub FontSize: u16,
-    pub FontStyle: FontStyle,
+    pub header: SibtHeader,
+    pub font_id: u8,
+    pub font_size: u16,
+    pub font_style: FontStyle,
 }
 
 impl SibtFont {
-    pub fn FontName(&self) -> &[u8] {
+    pub fn font_name(&self) -> &[u8] {
         unsafe { c_str_at_end(self, 0) }
     }
 }
@@ -85,34 +85,34 @@ impl SibtFont {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtSkip1 {
-    pub Header: SibtHeader,
-    pub SkipCount: u8,
+    pub header: SibtHeader,
+    pub skip_count: u8,
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtSkip2 {
-    pub Header: SibtHeader,
+    pub header: SibtHeader,
     // For some reason using u16 caused the size of the struct to be 4
     // It seems that it should actually be 3
-    pub SkipCountBytes: [u8; 2],
+    pub skip_count_bytes: [u8; 2],
 }
 
 impl SibtSkip2 {
     // TODO: big endian?
-    pub fn SkipCount(&self) -> u16 {
-        self.SkipCountBytes[0] as u16 | (self.SkipCountBytes[1] as u16) << 8
+    pub fn skip_count(&self) -> u16 {
+        self.skip_count_bytes[0] as u16 | (self.skip_count_bytes[1] as u16) << 8
     }
 }
 
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringScsu {
-    pub Header: SibtHeader,
+    pub header: SibtHeader,
 }
 
 impl SibtStringScsu {
-    pub fn StringText(&self) -> &[u8] {
+    pub fn string_text(&self) -> &[u8] {
         unsafe { c_str_at_end(self, 0) }
     }
 }
@@ -120,12 +120,12 @@ impl SibtStringScsu {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringScsuFont {
-    pub Header: SibtHeader,
-    pub FontIdentifier: u8,
+    pub header: SibtHeader,
+    pub font_identifier: u8,
 }
 
 impl SibtStringScsuFont {
-    pub fn StringText(&self) -> &[u8] {
+    pub fn string_text(&self) -> &[u8] {
         unsafe { c_str_at_end(self, 0) }
     }
 }
@@ -133,13 +133,13 @@ impl SibtStringScsuFont {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringsScsu {
-    pub Header: SibtHeader,
-    pub StringCount: u16,
+    pub header: SibtHeader,
+    pub string_count: u16,
 }
 
 impl SibtStringsScsu {
-    pub fn StringText(&self, string: u16) -> &[u8] {
-        if string < self.StringCount {
+    pub fn string_text(&self, string: u16) -> &[u8] {
+        if string < self.string_count {
             unsafe { c_str_at_end(self, string as usize) }
         } else {
             &[]
@@ -150,14 +150,14 @@ impl SibtStringsScsu {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringsScsuFont {
-    pub Header: SibtHeader,
-    pub FontIdentifier: u8,
-    pub StringCount: u16,
+    pub header: SibtHeader,
+    pub font_identifier: u8,
+    pub string_count: u16,
 }
 
 impl SibtStringsScsuFont {
-    pub fn StringText(&self, string: u16) -> &[u8] {
-        if string < self.StringCount {
+    pub fn string_text(&self, string: u16) -> &[u8] {
+        if string < self.string_count {
             unsafe { c_str_at_end(self, string as usize) }
         } else {
             &[]
@@ -168,11 +168,11 @@ impl SibtStringsScsuFont {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringUcs2 {
-    pub Header: SibtHeader,
+    pub header: SibtHeader,
 }
 
 impl SibtStringUcs2 {
-    pub fn StringText(&self) -> &[u16] {
+    pub fn string_text(&self) -> &[u16] {
         unsafe { w_str_at_end(self, 0) }
     }
 }
@@ -180,12 +180,12 @@ impl SibtStringUcs2 {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringUcs2Font {
-    pub Header: SibtHeader,
-    pub FontIdentifier: u8,
+    pub header: SibtHeader,
+    pub font_identifier: u8,
 }
 
 impl SibtStringUcs2Font {
-    pub fn StringText(&self) -> &[u16] {
+    pub fn string_text(&self) -> &[u16] {
         unsafe { w_str_at_end(self, 0) }
     }
 }
@@ -193,13 +193,13 @@ impl SibtStringUcs2Font {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringsUcs2 {
-    pub Header: SibtHeader,
-    pub StringCount: u16,
+    pub header: SibtHeader,
+    pub string_count: u16,
 }
 
 impl SibtStringsUcs2 {
-    pub fn StringText(&self, string: u16) -> &[u16] {
-        if string < self.StringCount {
+    pub fn string_text(&self, string: u16) -> &[u16] {
+        if string < self.string_count {
             unsafe { w_str_at_end(self, string as usize) }
         } else {
             &[]
@@ -210,14 +210,14 @@ impl SibtStringsUcs2 {
 #[derive(Debug)]
 #[repr(C)]
 pub struct SibtStringsUcs2Font {
-    pub Header: SibtHeader,
-    pub FontIdentifier: u8,
-    pub StringCount: u16,
+    pub header: SibtHeader,
+    pub font_identifier: u8,
+    pub string_count: u16,
 }
 
 impl SibtStringsUcs2Font {
-    pub fn StringText(&self, string: u16) -> &[u16] {
-        if string < self.StringCount {
+    pub fn string_text(&self, string: u16) -> &[u16] {
+        if string < self.string_count {
             unsafe { w_str_at_end(self, string as usize) }
         } else {
             &[]

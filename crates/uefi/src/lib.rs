@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 #![no_std]
-#![allow(dead_code)]
-#![allow(non_snake_case)]
 
 #[macro_use]
 pub mod macros;
@@ -42,11 +40,11 @@ pub struct Handle(pub usize);
 
 #[repr(C)]
 pub struct TableHeader {
-    Signature: u64,
-    Revision: u32,
-    HeaderSize: u32,
-    CRC32: u32,
-    Reserved: u32,
+    signature: u64,
+    revision: u32,
+    header_size: u32,
+    crc32: u32,
+    reserved: u32,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

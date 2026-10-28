@@ -93,9 +93,9 @@ enum_try_from_int! {
 
 #[repr(C)]
 pub struct DevicePath {
-    pub Type: u8,
-    pub SubType: u8,
-    pub Length: u16,
+    pub r#type: u8,
+    pub sub_type: u8,
+    pub length: u16,
 }
 
 impl DevicePath {
@@ -104,6 +104,6 @@ impl DevicePath {
 
 #[repr(C)]
 pub struct VendorDevicePath {
-    pub Header: DevicePath,
-    pub Guid: Guid,
+    pub header: DevicePath,
+    pub guid: Guid,
 }

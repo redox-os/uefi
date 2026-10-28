@@ -40,23 +40,23 @@ pub enum HiiPackageKind {
 #[derive(Debug)]
 #[repr(C)]
 pub struct HiiPackageHeader {
-    pub Length_Kind: u32,
+    pub length_kind: u32,
 }
 
 impl HiiPackageHeader {
-    pub fn Length(&self) -> u32 {
-        self.Length_Kind & 0xFFFFFF
+    pub fn length(&self) -> u32 {
+        self.length_kind & 0xFFFFFF
     }
 
-    pub fn Kind(&self) -> HiiPackageKind {
-        unsafe { mem::transmute((self.Length_Kind >> 24) as u8) }
+    pub fn kind(&self) -> HiiPackageKind {
+        unsafe { mem::transmute((self.length_kind >> 24) as u8) }
     }
 
-    pub fn Data(&self) -> &[u8] {
+    pub fn data(&self) -> &[u8] {
         unsafe {
             slice::from_raw_parts(
                 (self as *const Self).add(1) as *const u8,
-                self.Length() as usize - mem::size_of::<Self>(),
+                self.length() as usize - mem::size_of::<Self>(),
             )
         }
     }
@@ -65,23 +65,23 @@ impl HiiPackageHeader {
 #[derive(Debug)]
 #[repr(C)]
 pub struct HiiStringPackageHeader {
-    pub Header: HiiPackageHeader,
-    pub HdrSize: u32,
-    pub StringInfoOffset: u32,
-    pub LanguageWindow: [u16; 16],
-    pub LanguageName: StringId,
+    pub header: HiiPackageHeader,
+    pub hdr_size: u32,
+    pub string_info_offset: u32,
+    pub language_window: [u16; 16],
+    pub language_name: StringId,
 }
 
 impl HiiStringPackageHeader {
-    pub fn Language(&self) -> &[u8] {
+    pub fn language(&self) -> &[u8] {
         unsafe { c_str_at_end(self, 0) }
     }
 
-    pub fn StringInfo(&self) -> &[u8] {
+    pub fn string_info(&self) -> &[u8] {
         unsafe {
             slice::from_raw_parts(
-                (self as *const Self as *const u8).add(self.StringInfoOffset as usize),
-                self.Header.Length() as usize - self.StringInfoOffset as usize,
+                (self as *const Self as *const u8).add(self.string_info_offset as usize),
+                self.header.length() as usize - self.string_info_offset as usize,
             )
         }
     }
@@ -90,16 +90,16 @@ impl HiiStringPackageHeader {
 #[derive(Debug)]
 #[repr(C)]
 pub struct HiiPackageListHeader {
-    pub PackageListGuid: Guid,
-    pub PackageLength: u32,
+    pub package_list_guid: Guid,
+    pub package_length: u32,
 }
 
 impl HiiPackageListHeader {
-    pub fn Data(&self) -> &[u8] {
+    pub fn data(&self) -> &[u8] {
         unsafe {
             slice::from_raw_parts(
                 (self as *const Self).add(1) as *const u8,
-                self.PackageLength as usize - mem::size_of::<Self>(),
+                self.package_length as usize - mem::size_of::<Self>(),
             )
         }
     }
